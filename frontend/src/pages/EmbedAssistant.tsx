@@ -49,7 +49,7 @@ export default function EmbedAssistant() {
   title="${botTitle}">
 </iframe>`;
 
-  const curlSnippet = `curl -X POST http://localhost:8000/api/support/public-chat/ \\
+  const curlSnippet = `curl -X POST https://minor-project-zhyc.onrender.com/api/support/public-chat/ \\
   -H "Content-Type: application/json" \\
   -d '{
     "workspace_id": ${workspaceId},
@@ -57,7 +57,7 @@ export default function EmbedAssistant() {
     "customer_name": "Visitor"
   }'`;
 
-  const jsSnippet = `const response = await fetch("http://localhost:8000/api/support/public-chat/", {
+  const jsSnippet = `const response = await fetch("https://minor-project-zhyc.onrender.com/api/support/public-chat/", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
