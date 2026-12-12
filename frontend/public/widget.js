@@ -2,7 +2,7 @@
  * Supportroot AI — Embeddable Floating Chat Widget
  * Usage on any website:
  * <script
- *   src="http://localhost:5173/widget.js"
+ *   src="https://minor-project-zeta-eight.vercel.app/widget.js"
  *   data-workspace-id="1"
  *   data-color="#8b5cf6"
  *   data-position="right">
@@ -35,7 +35,7 @@
   var customTitle = currentScript ? currentScript.getAttribute('data-title') || '' : '';
   var customGreeting = currentScript ? currentScript.getAttribute('data-greeting') || '' : '';
 
-  // Determine base host URL (fall back to localhost:5173)
+  // Determine base host URL (fall back to the deployed frontend)
   var scriptSrc = currentScript && currentScript.src ? currentScript.src : '';
   var hostUrl = 'https://minor-project-zeta-eight.vercel.app';
   if (scriptSrc) {
