@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: 'http://localhost:8000/api',
+  timeout: 180000,
 });
 
 // Add a request interceptor to add the JWT token to requests

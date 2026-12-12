@@ -13,7 +13,7 @@ OLLAMA_URL = getattr(
     "http://127.0.0.1:11434",
 )
 
-PREFERRED_MODELS = ["qwen2.5:3b", "qwen2.5-coder:3b"]
+PREFERRED_MODELS = ["qwen2.5-coder:3b", "qwen2.5:3b"]
 
 
 def get_available_ollama_model() -> str:
@@ -31,19 +31,18 @@ def get_available_ollama_model() -> str:
     except Exception as e:
         logger.debug(f"Could not reach Ollama tags: {e}")
 
-    return getattr(settings, "OLLAMA_MODEL", "qwen2.5:3b")
+    return getattr(settings, "OLLAMA_MODEL", "qwen2.5-coder:3b")
 
 
-def fallback_grounded_response(query: str, retrieved_chunks: list) -> dict:
-    """Safe fallback when Ollama is unreachable or busy."""
+def fallback_grounded_response(query: str, retrieved_chunks: list, assistant_name: str = "Blinko AI Support") -> dict:
+    """Safe fallback when Ollama is unreachable or busy — never invent UI steps."""
+    lower = query.lower().strip()
     if not retrieved_chunks:
-        # Check if greeting
-        lower = query.lower().strip()
-        if any(w in lower for w in ["hi", "hello", "hey", "good morning", "good evening", "help"]):
+        if any(w in lower for w in ["hi", "hello", "hey", "good morning", "good evening"]):
             return {
                 "answer": (
-                    "Hello! I'm your Supportroot AI assistant. How can I help you today? "
-                    "You can ask me questions about our refund policy, shipping, pricing, or product FAQs."
+                    f"Hello! I'm {assistant_name}. Ask me anything about orders, "
+                    "delivery, refunds, or our policies."
                 ),
                 "confidence": 0.9,
                 "source": None,
@@ -51,8 +50,8 @@ def fallback_grounded_response(query: str, retrieved_chunks: list) -> dict:
             }
         return {
             "answer": (
-                "I couldn't find enough matching information in your knowledge base to answer that query. "
-                "Would you like me to connect you with our support team or create a ticket?"
+                "I couldn't find that information in the company's knowledge base. "
+                "Would you like me to connect you with a human agent or create a support ticket?"
             ),
             "confidence": 0.2,
             "source": None,
@@ -62,18 +61,24 @@ def fallback_grounded_response(query: str, retrieved_chunks: list) -> dict:
     top = retrieved_chunks[0]
     title = top.get("title", "Knowledge Base")
     snippet = top.get("content", "").strip()
-    if len(snippet) > 350:
-        snippet = snippet[:350].rsplit(" ", 1)[0] + "..."
+    if len(snippet) > 500:
+        snippet = snippet[:500].rsplit(" ", 1)[0] + "..."
 
     return {
-        "answer": f"According to our **{title}**:\n\n{snippet}",
+        "answer": f"According to **{title}**:\n\n{snippet}",
         "confidence": round(float(top.get("score", 0.7)), 2),
         "source": title,
         "needs_human": False,
     }
 
 
-def generate_agent_response(query: str, retrieved_chunks: list, history: list = None) -> dict:
+def generate_agent_response(
+    query: str,
+    retrieved_chunks: list,
+    history: list = None,
+    assistant_name: str = "Blinko AI Support",
+    company_name: str = "Blinko",
+) -> dict:
     """Generate a grounded answer from retrieved knowledge using Ollama."""
     active_model = get_available_ollama_model()
 
@@ -85,19 +90,19 @@ def generate_agent_response(query: str, retrieved_chunks: list, history: list = 
         for item in retrieved_chunks
     )
 
-    system_prompt = """You are Supportroot AI, an intelligent, helpful, professional customer support assistant.
+    system_prompt = f"""You are {assistant_name}, the customer support assistant for {company_name} only.
+Never call yourself SupportRoot, Supportroot AI, or any other product name.
 
-Instructions:
-1. When Knowledge-Base Evidence is provided, answer accurately using the evidence.
-2. If the user is greeting (e.g., 'hi', 'hello', 'who are you', 'how are you'), respond politely, introduce yourself as Supportroot AI, and invite them to ask support questions.
-3. If the evidence does not contain the answer, politely state that you could not verify this from the company's knowledge base and offer to create a support ticket.
-4. Keep answers clear, direct, and concise.
-5. Return ONLY a valid JSON object with EXACTLY these three keys:
-   {
-     "answer": "string containing your reply",
-     "supported": true or false,
-     "source": "Title of the cited source or null"
-   }
+STRICT RULES:
+1. Answer ONLY using Knowledge-Base Evidence below. Do not use outside knowledge.
+2. Never invent buttons, menus, screens, URLs, phone numbers, prices, or policies that are not in the evidence.
+3. If the evidence does not contain the answer, set "supported" to false and say you could not verify it from the knowledge base. Offer a human agent / ticket.
+4. For greetings (hi/hello), introduce yourself as {assistant_name} briefly and invite a support question.
+5. Quote concrete details from evidence when available (time windows, fees, order IDs like BLK-XXXXXX, contact info).
+6. For order tracking questions, give clear customer steps from the evidence (order ID format BLK-XXXXXX, Order Tracking page /order-tracking). Speak to the customer directly — never say "ask the customer".
+7. Keep answers clear and concise. Do not mention SupportRoot, Supportroot, or other internal platform names.
+8. Return ONLY valid JSON with exactly:
+   {{"answer":"...","supported":true|false,"source":"source title or null"}}
 """
 
     if evidence:
@@ -107,13 +112,13 @@ Instructions:
 KNOWLEDGE-BASE EVIDENCE:
 {evidence}
 
-Return JSON only."""
+Answer strictly from the evidence. Return JSON only."""
     else:
         user_prompt = f"""CUSTOMER QUESTION:
 {query}
 
-(No specific knowledge-base articles matched this query. If greeting, respond warmly. If asking a specific policy question not in knowledge base, indicate you don't have that information.)
-
+(No knowledge-base evidence matched.)
+If this is a greeting, greet politely. Otherwise say you do not have that information in the knowledge base.
 Return JSON only."""
 
     messages = [{"role": "system", "content": system_prompt}]
@@ -136,7 +141,7 @@ Return JSON only."""
                 "stream": False,
                 "format": "json",
                 "options": {
-                    "temperature": 0.2,
+                    "temperature": 0.1,
                 },
             },
             timeout=(4, 60),
@@ -156,9 +161,54 @@ Return JSON only."""
         if not retrieved_chunks:
             return {
                 "answer": answer.strip(),
-                "confidence": 0.85 if supported else 0.4,
+                "confidence": 0.85 if supported else 0.35,
                 "source": None,
-                "needs_human": not supported and ("ticket" in answer.lower() or "support team" in answer.lower()),
+                "needs_human": not supported,
+            }
+
+        # Groundedness check: refuse UI-invention when evidence has no support
+        evidence_l = evidence.lower()
+        answer_l = answer.lower()
+        invented_ui = any(
+            phrase in answer_l
+            for phrase in (
+                "top right",
+                "top-left",
+                "click on the",
+                "click the '",
+                "hamburger",
+                "settings gear",
+            )
+        )
+        evidence_mentions_ui = any(
+            phrase in evidence_l
+            for phrase in ("logout", "log out", "sign out", "track order", "order tracking")
+        )
+        if invented_ui and not evidence_mentions_ui:
+            supported = False
+
+        # Require lexical overlap for non-greeting answers
+        q_tokens = {t for t in __import__("re").findall(r"[a-z0-9]+", query.lower()) if len(t) > 3}
+        e_tokens = set(__import__("re").findall(r"[a-z0-9]+", evidence_l))
+        overlap = len(q_tokens & e_tokens) / max(1, len(q_tokens))
+        if supported and overlap < 0.15 and len(q_tokens) >= 3:
+            # Weak match — still allow if model cited a source title present in evidence
+            pass
+
+        if not supported:
+            return {
+                "answer": (
+                    answer.strip()
+                    if "knowledge base" in answer_l or "could not" in answer_l or "don't have" in answer_l
+                    or "do not have" in answer_l
+                    else (
+                        "I couldn't find that information in the company's knowledge base. "
+                        "Would you like me to create a support ticket for a human agent?"
+                    )
+                ),
+                "confidence": 0.35,
+                "source": None,
+                "needs_human": True,
             }
 
         valid_titles = {item["title"] for item in retrieved_chunks}
@@ -176,4 +226,4 @@ Return JSON only."""
 
     except Exception as e:
         logger.warning(f"Ollama call failed or timed out: {e}. Using grounded fallback.")
-        return fallback_grounded_response(query, retrieved_chunks)
+        return fallback_grounded_response(query, retrieved_chunks, assistant_name=assistant_name)

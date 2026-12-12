@@ -56,17 +56,23 @@ const defaultResolutionTimeData = [
 export default function Analytics() {
   const [dateRange, setDateRange] = useState('7d');
   const [loading, setLoading] = useState(true);
-  const [volumeData, setVolumeData] = useState(defaultVolumeData);
-  const [categoryData, setCategoryData] = useState(defaultCategoryData);
-  const [resolutionTimeData, setResolutionTimeData] = useState(defaultResolutionTimeData);
+  const isDemo = window.location.pathname.startsWith('/demo');
+  const [volumeData, setVolumeData] = useState(isDemo ? defaultVolumeData : []);
+  const [categoryData, setCategoryData] = useState(isDemo ? defaultCategoryData : []);
+  const [resolutionTimeData, setResolutionTimeData] = useState(isDemo ? defaultResolutionTimeData : []);
   const [summary, setSummary] = useState({
-    total_handled: 1248,
-    resolution_rate: '79.1%',
-    avg_response_time: '1.2s',
-    csat_score: '94.2%',
+    total_handled: isDemo ? 1248 : 0,
+    resolution_rate: isDemo ? '79.1%' : '0%',
+    avg_response_time: isDemo ? '1.2s' : '0.0s',
+    csat_score: isDemo ? '94.2%' : 'N/A',
   });
 
   useEffect(() => {
+    if (isDemo) {
+      setLoading(false);
+      return;
+    }
+
     supportApi
       .getAnalytics()
       .then((res) => {
@@ -78,10 +84,10 @@ export default function Analytics() {
         }
       })
       .catch((err) => {
-        console.warn('Could not load live analytics, using defaults:', err);
+        console.warn('Could not load live analytics:', err);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [isDemo]);
 
   return (
     <div className="space-y-6">

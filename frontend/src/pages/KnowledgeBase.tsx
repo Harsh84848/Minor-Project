@@ -144,17 +144,19 @@ export default function KnowledgeBase() {
       } catch {
         /* keep raw */
       }
-      const article = await supportApi.createArticle({
+      await supportApi.createArticle({
         title: hostname,
         content: `Website content from ${websiteUrl}.`,
         source_type: 'website',
-        source_url: websiteUrl,
+        source_url: websiteUrl.startsWith('http') ? websiteUrl : `https://${websiteUrl}`,
       });
-      setDocuments((prev) => [article, ...prev]);
+      // Reload full list — crawl may create multiple page articles
+      const docs = await supportApi.listArticles();
+      setDocuments(docs);
       setShowUrlModal(false);
       setWebsiteUrl('');
     } catch {
-      setError('Could not add website.');
+      setError('Could not crawl website. Check the URL is reachable from the server.');
     } finally {
       setUploading(false);
     }
@@ -472,7 +474,7 @@ export default function KnowledgeBase() {
                 />
               </div>
               <p className="text-xs text-surface-500 mt-2">
-                The backend will automatically crawl the website content with BeautifulSoup and index it for your AI assistant.
+                The backend crawls multiple pages (including React/SPA sites via Playwright), indexes help & policy pages, and trains your AI. This can take 1–2 minutes.
               </p>
             </div>
             <div className="flex justify-end gap-3 mt-6">

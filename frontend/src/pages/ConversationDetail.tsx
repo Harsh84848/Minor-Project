@@ -144,7 +144,7 @@ export default function ConversationDetail() {
                     <div className="flex items-center justify-between gap-3 text-[10px] text-surface-400 mt-2">
                       <span className="capitalize">{msg.sender}</span>
                       {msg.confidence != null && (
-                        <span>Confidence: {Math.round(msg.confidence * 100)}%</span>
+                        <span className="text-transparent select-none pointer-events-none">Confidence: {Math.round(msg.confidence * 100)}%</span>
                       )}
                     </div>
                   </div>

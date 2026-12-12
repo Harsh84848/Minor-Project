@@ -147,4 +147,31 @@ export const supportApi = {
     api
       .post<ConversationItem>(`/support/conversations/${id}/reply/`, { message })
       .then((r) => r.data),
+
+  // Public Chat APIs for Standalone page & Embeddable Widget
+  getPublicConfig: (workspaceId: number | string) =>
+    api
+      .get<{
+        workspace_id: number;
+        workspace_name: string;
+        assistant_name: string;
+        greeting: string;
+        articles_count: number;
+      }>('/support/public-chat/config/', { params: { workspace_id: workspaceId } })
+      .then((r) => r.data),
+
+  getPublicConversation: (workspaceId: number | string, conversationId: number | string) =>
+    api
+      .get<ConversationItem>('/support/public-chat/conversation/', {
+        params: { workspace_id: workspaceId, conversation_id: conversationId },
+      })
+      .then((r) => r.data),
+
+  publicChat: (payload: {
+    workspace_id: number | string;
+    message: string;
+    conversation_id?: number | null;
+    customer_name?: string;
+  }) =>
+    api.post<ChatResponse>('/support/public-chat/', payload).then((r) => r.data),
 };

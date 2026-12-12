@@ -9,6 +9,9 @@ from .views import (
     TicketViewSet,
     DashboardView,
     AnalyticsView,
+    PublicChatView,
+    PublicConversationView,
+    PublicWorkspaceConfigView,
 )
 
 router = DefaultRouter()
@@ -35,8 +38,13 @@ router.register(
 )
 
 urlpatterns = [
-    # AI support chat
+    # AI support chat (Authenticated)
     path("chat/", ChatView.as_view(), name="chat"),
+
+    # Public AI support chat for standalone pages & embed widget
+    path("public-chat/", PublicChatView.as_view(), name="public_chat"),
+    path("public-chat/conversation/", PublicConversationView.as_view(), name="public_conversation"),
+    path("public-chat/config/", PublicWorkspaceConfigView.as_view(), name="public_config"),
 
     # Aggregated Dashboard & Analytics metrics
     path("dashboard/", DashboardView.as_view(), name="dashboard"),

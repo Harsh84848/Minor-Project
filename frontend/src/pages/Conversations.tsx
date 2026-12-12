@@ -38,7 +38,7 @@ export default function Conversations() {
   const isDemo = location.pathname.startsWith('/demo');
   const [filter, setFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [conversations, setConversations] = useState<DisplayConversation[]>(fallbackConversations);
+  const [conversations, setConversations] = useState<DisplayConversation[]>(isDemo ? fallbackConversations : []);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -67,10 +67,13 @@ export default function Conversations() {
             };
           });
           setConversations(mapped);
+        } else {
+          setConversations([]);
         }
       })
       .catch((err) => {
-        console.warn('Using fallback conversations:', err);
+        console.warn('Could not load conversations:', err);
+        setConversations([]);
       })
       .finally(() => setLoading(false));
   }, [isDemo]);

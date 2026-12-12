@@ -42,24 +42,27 @@ def split_into_chunks(text, chunk_size=180, overlap=35):
     return chunks
 
 
-def retrieve_knowledge(query, articles, top_k=3, threshold=0.30):
+def retrieve_knowledge(query, articles, top_k=5, threshold=0.22):
     """
     Return the most relevant article chunks.
 
     Articles must already be filtered to the user's workspace.
-    Similarity is a retrieval score, not a probability of correctness.
+    Website sources get a small score boost so live site content wins over
+    leftover starter demos when both are present.
     """
     documents = []
 
     for article in articles:
         title = article.title or ""
         content = article.content or ""
+        source_type = getattr(article, "source_type", "") or ""
 
         for chunk in split_into_chunks(content):
             documents.append({
                 "title": title,
                 "content": chunk,
                 "article_id": article.pk,
+                "source_type": source_type,
             })
 
     if not documents or not query.strip():
@@ -85,6 +88,16 @@ def retrieve_knowledge(query, articles, top_k=3, threshold=0.30):
     )
 
     scores = np.dot(document_vectors, query_vector)
+
+    # Prefer website-scraped chunks; demote uploaded eval/test docs slightly
+    for i, doc in enumerate(documents):
+        st = (doc.get("source_type") or "").lower()
+        title_l = (doc.get("title") or "").lower()
+        if st == "website":
+            scores[i] = float(scores[i]) + 0.08
+        if "test_suite" in title_l or title_l.endswith(".md") or "test case" in title_l:
+            scores[i] = float(scores[i]) - 0.12
+
     best_indices = np.argsort(scores)[::-1][:top_k]
 
     results = []

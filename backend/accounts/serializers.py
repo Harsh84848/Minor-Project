@@ -7,7 +7,17 @@ User = get_user_model()
 class WorkspaceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Workspace
-        fields = ['id', 'name']
+        fields = [
+            'id',
+            'name',
+            'assistant_name',
+            'greeting_message',
+            'primary_color',
+            'tone',
+            'confidence_threshold',
+            'auto_ticket_on_unresolved',
+            'created_at',
+        ]
 
 class UserSerializer(serializers.ModelSerializer):
     workspace = WorkspaceSerializer(read_only=True)
@@ -55,24 +65,8 @@ class RegisterSerializer(serializers.ModelSerializer):
             workspace=workspace
         )
 
-        # Seed starter KB for brand-new workspaces so the AI demo works immediately
-        if created or not workspace.articles.exists():
-            from support.management.commands.seed_demo import DEMO_ARTICLES
-            from support.models import KnowledgeArticle
-
-            for item in DEMO_ARTICLES:
-                KnowledgeArticle.objects.get_or_create(
-                    workspace=workspace,
-                    title=item['title'],
-                    defaults={
-                        'content': item['content'],
-                        'source_type': item['source_type'],
-                        'status': 'processed',
-                        'size_label': item.get('size_label', ''),
-                        'pages': item.get('pages'),
-                        'source_url': item.get('source_url', ''),
-                    },
-                )
+        # Do not auto-seed fictional demo KB — it conflicts with real website crawls.
+        # Use `python manage.py seed_demo` only when you want sample data.
 
         # Trigger welcome email via Google Apps Script email relay
         try:

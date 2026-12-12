@@ -35,28 +35,14 @@ export default function Dashboard({ demoName }: DashboardProps) {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<DashboardData>({
     stats: {
-      total_conversations: 1248,
-      ai_resolved: 987,
-      active_tickets: 14,
-      resolution_rate: '79.1%',
-      avg_response_time: '1.8s',
+      total_conversations: 0,
+      ai_resolved: 0,
+      active_tickets: 0,
+      resolution_rate: '0%',
+      avg_response_time: '0.0s',
     },
-    chart_data: [
-      { name: 'Mon', conversations: 145, resolved: 120 },
-      { name: 'Tue', conversations: 162, resolved: 138 },
-      { name: 'Wed', conversations: 138, resolved: 112 },
-      { name: 'Thu', conversations: 195, resolved: 168 },
-      { name: 'Fri', conversations: 178, resolved: 155 },
-      { name: 'Sat', conversations: 98, resolved: 89 },
-      { name: 'Sun', conversations: 82, resolved: 75 },
-    ],
-    recent_conversations: [
-      { id: 1, customer: 'Rahul Sharma', message: 'Can I get a refund for my order?', time: '10:32 AM', status: 'resolved', channel: 'ai' },
-      { id: 2, customer: 'Ananya Gupta', message: 'My payment failed but amount was deducted', time: '10:21 AM', status: 'escalated', channel: 'human' },
-      { id: 3, customer: 'Aman Verma', message: 'How long does delivery take to Mumbai?', time: '09:48 AM', status: 'resolved', channel: 'ai' },
-      { id: 4, customer: 'Priya Singh', message: 'I want to change my subscription plan', time: '09:15 AM', status: 'pending', channel: 'ai' },
-      { id: 5, customer: 'Vikram Patel', message: 'Product arrived damaged, need replacement', time: '08:52 AM', status: 'escalated', channel: 'human' },
-    ],
+    chart_data: [],
+    recent_conversations: [],
   });
 
   useEffect(() => {
@@ -68,7 +54,7 @@ export default function Dashboard({ demoName }: DashboardProps) {
         }
       })
       .catch((err) => {
-        console.warn('Could not load live dashboard data, using fallback defaults:', err);
+        console.warn('Could not load live dashboard data:', err);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -298,49 +284,59 @@ export default function Dashboard({ demoName }: DashboardProps) {
           </Link>
         </div>
 
-        <div className="space-y-2">
-          {data.recent_conversations.map((conv) => (
-            <Link
-              key={conv.id}
-              to={`/conversations/${conv.id}`}
-              className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/[0.03] transition-colors cursor-pointer"
-            >
-              {/* Avatar */}
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500/30 to-primary-700/30 border border-primary-500/20 flex items-center justify-center text-primary-300 text-sm font-semibold flex-shrink-0">
-                {conv.customer ? conv.customer[0].toUpperCase() : 'U'}
-              </div>
-
-              {/* Content */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-white">{conv.customer}</p>
-                  {conv.channel === 'ai' ? (
-                    <Bot className="w-3.5 h-3.5 text-primary-400" />
-                  ) : (
-                    <Users className="w-3.5 h-3.5 text-blue-400" />
-                  )}
+        {data.recent_conversations.length === 0 ? (
+          <div className="py-12 text-center">
+            <MessageSquare className="w-10 h-10 text-surface-600 mx-auto mb-3" />
+            <p className="text-sm font-medium text-surface-300">No conversations yet</p>
+            <p className="text-xs text-surface-500 mt-1 max-w-sm mx-auto">
+              Conversations will appear here once visitors chat with your AI assistant or widget.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {data.recent_conversations.map((conv) => (
+              <Link
+                key={conv.id}
+                to={`/conversations/${conv.id}`}
+                className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/[0.03] transition-colors cursor-pointer"
+              >
+                {/* Avatar */}
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500/30 to-primary-700/30 border border-primary-500/20 flex items-center justify-center text-primary-300 text-sm font-semibold flex-shrink-0">
+                  {conv.customer ? conv.customer[0].toUpperCase() : 'U'}
                 </div>
-                <p className="text-xs text-surface-400 truncate mt-0.5">{conv.message}</p>
-              </div>
 
-              {/* Meta */}
-              <div className="text-right flex-shrink-0">
-                <span
-                  className={`badge ${
-                    conv.status === 'resolved'
-                      ? 'badge-success'
-                      : conv.status === 'escalated'
-                      ? 'badge-warning'
-                      : 'badge-primary'
-                  }`}
-                >
-                  {conv.status}
-                </span>
-                <p className="text-xs text-surface-500 mt-1">{conv.time}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium text-white">{conv.customer}</p>
+                    {conv.channel === 'ai' ? (
+                      <Bot className="w-3.5 h-3.5 text-primary-400" />
+                    ) : (
+                      <Users className="w-3.5 h-3.5 text-blue-400" />
+                    )}
+                  </div>
+                  <p className="text-xs text-surface-400 truncate mt-0.5">{conv.message}</p>
+                </div>
+
+                {/* Meta */}
+                <div className="text-right flex-shrink-0">
+                  <span
+                    className={`badge ${
+                      conv.status === 'resolved'
+                        ? 'badge-success'
+                        : conv.status === 'escalated'
+                        ? 'badge-warning'
+                        : 'badge-primary'
+                    }`}
+                  >
+                    {conv.status}
+                  </span>
+                  <p className="text-xs text-surface-500 mt-1">{conv.time}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
