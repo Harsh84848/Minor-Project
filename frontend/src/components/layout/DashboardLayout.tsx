@@ -12,6 +12,7 @@ import {
   LogOut,
   ChevronLeft,
   Menu,
+  Code2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -21,6 +22,7 @@ const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/knowledge-base', label: 'Knowledge Base', icon: BookOpen },
   { path: '/assistant', label: 'AI Assistant', icon: Bot },
+  { path: '/embed-assistant', label: 'Embed & Share', icon: Code2 },
   { path: '/conversations', label: 'Conversations', icon: MessageSquare },
   { path: '/tickets', label: 'Tickets', icon: Ticket },
   { path: '/analytics', label: 'Analytics', icon: BarChart3 },

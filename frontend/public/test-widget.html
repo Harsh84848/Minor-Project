@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Website — Supportroot AI Widget Demo</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #090a12;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #11121d;
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .logo span {
+      color: #8b5cf6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 60px auto;
+      padding: 0 24px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+    p {
+      font-size: 1.15rem;
+      color: #94a3b8;
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: left;
+      margin-top: 40px;
+    }
+    .code-box {
+      background: #05060a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-family: monospace;
+      font-size: 0.95rem;
+      color: #c084fc;
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c084fc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">ACME <span>Store</span></div>
+    <div style="font-size: 0.9rem; color: #94a3b8;">External Website Simulation</div>
+  </header>
+
+  <div class="container">
+    <div class="badge">Live Widget Test</div>
+    <h1>Simulated Customer Application</h1>
+    <p>
+      Look at the <strong>bottom-right corner</strong> of this page! The Supportroot AI floating chat widget is live.
+      Click the launcher bubble to chat with your knowledge-based assistant.
+    </p>
+
+    <div class="card">
+      <h3 style="margin: 0; color: #fff;">How this website integrated the assistant:</h3>
+      <p style="margin: 8px 0 0; font-size: 0.95rem; color: #94a3b8;">
+        The web developer simply pasted this script tag before <code>&lt;/body&gt;</code>:
+      </p>
+      <div class="code-box">
+&lt;script
+  src="http://localhost:5173/widget.js"
+  data-workspace-id="1"
+  data-color="#8b5cf6"
+  data-position="right"&gt;
+&lt;/script&gt;
+      </div>
+    </div>
+  </div>
+
+  <!-- Supportroot AI Embed Script -->
+  <script
+    src="/widget.js"
+    data-workspace-id="1"
+    data-color="#8b5cf6"
+    data-position="right">
+  </script>
+</body>
+</html>
+

@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Send, Bot, User, Loader2, BookOpen, AlertTriangle, Ticket, RotateCcw } from 'lucide-react';
+import { Send, Bot, User, Loader2, BookOpen, AlertTriangle, Ticket, RotateCcw, Code2 } from 'lucide-react';
 import { supportApi } from '../api/support';
+import { useAuth } from '../context/AuthContext';
+import EmbedModal from '../components/embed/EmbedModal';
 
 interface Message {
   id: number | string;
@@ -21,12 +23,14 @@ const welcomeMessage: Message = {
 
 export default function AIAssistant() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([welcomeMessage]);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [escalating, setEscalating] = useState(false);
   const [error, setError] = useState('');
+  const [showEmbedModal, setShowEmbedModal] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingQuestion = useRef('');
@@ -100,10 +104,15 @@ export default function AIAssistant() {
     try {
       const subject =
         pendingQuestion.current.slice(0, 80) || 'Escalated from AI assistant';
+      const custName = user?.first_name
+        ? `${user.first_name} ${user.last_name || ''}`.trim()
+        : user?.username || 'Customer';
+
       const ticket = await supportApi.createTicket({
         subject,
-        customer_name: 'Customer (AI chat)',
-        description: `Escalated from AI assistant.\n\nLast question: ${pendingQuestion.current}`,
+        customer_name: custName,
+        customer_email: user?.email || '',
+        description: `Escalated from AI assistant.\n\nCustomer question: ${pendingQuestion.current}`,
         priority: 'medium',
         conversation_id: conversationId,
       });
@@ -145,7 +154,15 @@ export default function AIAssistant() {
             <span className="text-xs text-surface-500 truncate">Online · Knowledge Base Active</span>
           </div>
         </div>
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => setShowEmbedModal(true)}
+            className="btn btn-primary btn-sm flex items-center gap-1.5 shadow-sm"
+            title="Integrate & Embed AI Assistant"
+          >
+            <Code2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Embed & Share</span>
+          </button>
           <button onClick={() => navigate('/knowledge-base')} className="btn btn-ghost btn-sm">
             <BookOpen className="w-4 h-4" />
             <span className="hidden sm:inline">Sources</span>
@@ -223,15 +240,7 @@ export default function AIAssistant() {
                   <div className="flex items-center justify-between mt-2 gap-3">
                     <span className="text-xs text-surface-600">{msg.timestamp}</span>
                     {msg.confidence !== undefined && (
-                      <span
-                        className={`text-xs font-medium shrink-0 ${
-                          msg.confidence >= 0.8
-                            ? 'text-emerald-400'
-                            : msg.confidence >= 0.5
-                              ? 'text-amber-400'
-                              : 'text-red-400'
-                        }`}
-                      >
+                      <span className="text-xs font-medium shrink-0 text-transparent select-none pointer-events-none">
                         {Math.round(msg.confidence * 100)}% confidence
                       </span>
                     )}
@@ -297,6 +306,14 @@ export default function AIAssistant() {
           AI responses are generated from your knowledge base. Accuracy may vary.
         </p>
       </div>
+
+      {/* Embed & Integration Modal */}
+      <EmbedModal
+        isOpen={showEmbedModal}
+        onClose={() => setShowEmbedModal(false)}
+        workspaceId={user?.workspace?.id || 1}
+        workspaceName={user?.workspace?.name || 'Your Workspace'}
+      />
     </div>
   );
 }

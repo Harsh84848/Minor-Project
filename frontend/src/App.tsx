@@ -23,6 +23,8 @@ import ConversationDetail from './pages/ConversationDetail';
 import Tickets from './pages/Tickets';
 import TicketDetail from './pages/TicketDetail';
 import Settings from './pages/Settings';
+import PublicChat from './pages/PublicChat';
+import EmbedAssistant from './pages/EmbedAssistant';
 import DashboardLayout from './components/layout/DashboardLayout';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
@@ -83,11 +85,16 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
 
+          {/* Standalone Public Chat & Embeddable Widget */}
+          <Route path="/chat/:workspaceId" element={<PublicChat />} />
+          <Route path="/embed/:workspaceId" element={<PublicChat isEmbed />} />
+
           {/* App */}
           <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/knowledge-base" element={<KnowledgeBase />} />
             <Route path="/assistant" element={<AIAssistant />} />
+            <Route path="/embed-assistant" element={<EmbedAssistant />} />
             <Route path="/conversations" element={<Conversations />} />
             <Route path="/conversations/:id" element={<ConversationDetail />} />
             <Route path="/tickets" element={<Tickets />} />
